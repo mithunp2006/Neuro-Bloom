@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Companion - NeuroBloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .chat-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Simple Header */
+        .chat-header {
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Messages Area */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        /* Message Bubbles */
+        .message {
+            display: flex;
+            max-width: 70%;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.ai-message {
+            align-self: flex-start;
+        }
+
+        .message.user-message {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .message-bubble {
+            padding: 0.9rem 1.2rem;
+            border-radius: 18px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+        }
+
+        .ai-message .message-bubble {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2C3E50;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message .message-bubble {
+            background: rgba(255, 182, 193, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #2C3E50;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 10px rgba(255, 107, 53, 0.2);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 0 0.5rem;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 0.9rem 1.2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #FF6B35;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        /* Quick Replies */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .quick-reply-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+
+        .quick-reply-btn:hover {
+            background: rgba(255, 107, 53, 0.8);
+            border-color: rgba(255, 107, 53, 0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 1.5rem 2rem 2rem 2rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 0.5rem 0.8rem;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+        }
+
+        #messageInput::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .voice-button, #sendButton {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 3px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .voice-button:hover, #sendButton:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.5);
+        }
+
+        .voice-button.recording {
+            background: #EA4335;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 3px 12px rgba(234, 67, 53, 0.4); }
+            50% { box-shadow: 0 3px 20px rgba(234, 67, 53, 0.8); }
+        }
+
+        /* Emotion Capture Modal */
+        .emotion-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emotion-modal.active {
+            display: flex;
+        }
+
+        .emotion-modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .emotion-modal-content h3 {
+            color: #2C3E50;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .emotion-modal-content p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        #emotionVideo {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: #000;
+        }
+
+        .emotion-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .emotion-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .emotion-btn.primary {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+        }
+
+        .emotion-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .emotion-btn.secondary {
+            background: #E5E7EB;
+            color: #666;
+        }
+
+        .emotion-btn.secondary:hover {
+            background: #D1D5DB;
+        }
+
+        @media (max-width: 768px) {
+            .messages-container {
+                padding: 1rem;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .input-container {
+                padding: 1rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <video class="video-background" autoplay loop muted playsinline>
+        <source src="/static/video/replika_bg_opt.mp4" type="video/mp4">
+    </video>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" src="/static/audio/4ca1fa5cdc33a49f464348452a2c086e.mp3" loop></audio>
+
+    <!-- Hidden canvas for face detection box visualization -->
+    <canvas id="faceDetectionCanvas" style="position: fixed; top: 20px; right: 20px; width: 320px; height: 240px; border: 2px solid #FF6B35; border-radius: 10px; z-index: 1000; display: none; background: rgba(0,0,0,0.8);"></canvas>
+
+    <!-- Music Player -->
+    <div id="musicPlayer" style="position: fixed; bottom: 80px; right: 20px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 15px 20px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: none; z-index: 1500; min-width: 280px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-music" style="color: #FF6B35; font-size: 1.2rem;"></i>
+                <span style="font-weight: 600; color: #2C3E50; font-size: 0.95rem;">Healing Music</span>
+            </div>
+            <button id="closeMusicBtn" style="background: none; border: none; color: #999; cursor: pointer; font-size: 1.2rem; padding: 0; width: 24px; height: 24px;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <audio id="healingAudio" style="width: 100%; height: 35px;"></audio>
+        <p id="musicDescription" style="font-size: 0.8rem; color: #666; margin-top: 8px; line-height: 1.4;"></p>
+    </div>
+
+    <!-- Main Chat Container -->
+    <div class="chat-container">
+        <!-- Simple Header -->
+        <div class="chat-header">
+            <button class="back-button" onclick="window.location.href='/'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="messages-container" id="messagesContainer">
+            <div class="message ai-message">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        Hello! I'm here to support you. How are you feeling today?
+                    </div>
+                    <div class="message-time" id="welcomeTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+
+        <!-- Input Area with Voice -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Start typing..." autocomplete="off">
+                <button class="voice-button" id="voiceButton" title="Voice input">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button id="sendButton" title="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = null;
+        let userId = null;
+        let assessmentStarted = false;
+        let currentQuestionIndex = 0;
+        let assessmentAnswers = [];
+        let entryEmotionCaptured = false;
+        let conversationStarted = false;
+        let isRecording = false;
+        let recognition = null;
+        let messageCount = 0; // Track number of messages sent
+        let musicSuggested = false;
+        let gameSuggested = false;
+
+        // Play background music after user's first interaction
+        const bgAudio = document.getElementById("bgMusic");
+        bgAudio.volume = 0.8; // Set volume to 80%
+        document.addEventListener("click", () => {
+            bgAudio.play().catch(e => console.log("Autoplay blocked:", e));
+        }, { once: true });
+
+        function initSession() {
+            sessionId = sessionStorage.getItem('session_id');
+            userId = localStorage.getItem('user_id');
+            
+            if (!sessionId) {
+                sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                sessionStorage.setItem('session_id', sessionId);
+            }
+            
+            if (!userId) {
+                userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('user_id', userId);
+            }
+
+            const now = new Date();
+            document.getElementById('welcomeTime').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        // Voice Recognition Setup with fast response
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;  // Enable interim results for faster response
+            recognition.lang = 'en-US';
+            recognition.maxAlternatives = 1;
+
+            let finalTranscript = '';
+            let silenceTimer = null;
+            let speechEndTimer = null;
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                // Show interim results immediately
+                document.getElementById('messageInput').value = finalTranscript + interimTranscript;
+
+                // Auto-stop after 1 second of silence (reduced from 1.5s)
+                if (silenceTimer) clearTimeout(silenceTimer);
+                silenceTimer = setTimeout(() => {
+                    if (recognition && isRecording) {
+                        recognition.stop();
+                    }
+                }, 1000);
+
+                // If final result received, stop and send immediately
+                if (finalTranscript) {
+                    if (silenceTimer) clearTimeout(silenceTimer);
+                    if (speechEndTimer) clearTimeout(speechEndTimer);
+                    
+                    // Stop recording immediately
+                    if (recognition && isRecording) {
+                        recognition.stop();
+                    }
+                    isRecording = false;
+                    
+                    // Send message
+                    setTimeout(() => {
+                        sendMessage();
+                        finalTranscript = '';  // Reset for next time
+                    }, 100);
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                if (silenceTimer) clearTimeout(silenceTimer);
+                if (speechEndTimer) clearTimeout(speechEndTimer);
+                stopVoiceRecording();
+            };
+
+            recognition.onend = function() {
+                if (silenceTimer) clearTimeout(silenceTimer);
+                if (speechEndTimer) clearTimeout(speechEndTimer);
+                
+                // If we have text and recording was active, send it
+                if (finalTranscript && isRecording) {
+                    isRecording = false;
+                    document.getElementById('voiceButton').classList.remove('recording');
+                    document.getElementById('voiceButton').querySelector('i').className = 'fas fa-microphone';
+                    
+                    setTimeout(() => {
+                        sendMessage();
+                        finalTranscript = '';
+                    }, 100);
+                } else {
+                    stopVoiceRecording();
+                }
+            };
+
+            recognition.onspeechend = function() {
+                // User stopped speaking, stop recognition quickly
+                if (silenceTimer) clearTimeout(silenceTimer);
+                if (speechEndTimer) clearTimeout(speechEndTimer);
+                
+                speechEndTimer = setTimeout(() => {
+                    if (recognition && isRecording) {
+                        recognition.stop();
+                    }
+                }, 300);  // Reduced from 500ms to 300ms
+            };
+        }
+
+        function startVoiceRecording() {
+            if (!recognition) {
+                alert('Voice input is not supported in your browser');
+                return;
+            }
+
+            isRecording = true;
+            document.getElementById('voiceButton').classList.add('recording');
+            document.getElementById('voiceButton').querySelector('i').className = 'fas fa-stop';
+            recognition.start();
+        }
+
+        function stopVoiceRecording() {
+            isRecording = false;
+            document.getElementById('voiceButton').classList.remove('recording');
+            document.getElementById('voiceButton').querySelector('i').className = 'fas fa-microphone';
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        document.getElementById('voiceButton').addEventListener('click', function() {
+            if (isRecording) {
+                stopVoiceRecording();
+            } else {
+                startVoiceRecording();
+            }
+        });
+
+        window.addEventListener('load', function() {
+            initSession();
+            entryEmotionCaptured = true;
+            conversationStarted = true;
+        });
+
+        // Start conversation naturally - AI will ask questions dynamically
+        function startAssessment() {
+            conversationStarted = true;
+            // AI will naturally ask questions through /api/chat endpoint
+        }
+
+        function addMessage(type, text, quickReplies = null) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="message-bubble">${text}</div>
+                    <div class="message-time">${timeStr}</div>
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            // No quick replies - using natural conversation
+        }
+
+        // Check if user completed initial assessment and auto-start conversation
+        window.addEventListener('load', () => {
+            const initialAssessmentStr = localStorage.getItem('initialPsychAssessment');
+            
+            if (initialAssessmentStr) {
+                // User completed the initial assessment - auto-start personalized conversation
+                setTimeout(() => {
+                    try {
+                        const assessment = JSON.parse(initialAssessmentStr);
+                        const userName = assessment.name || 'there';
+                        
+                        // Generate personalized greeting based on comprehensive assessment
+                        let greeting = `👋 Hello ${userName}! Thank you for completing the assessment.\n\n`;
+                        
+                        // Add emotion-based opening if available
+                        if (assessment.capturedEmotion && assessment.capturedEmotion.emotion) {
+                            const emotion = assessment.capturedEmotion.emotion;
+                            greeting += `I noticed from your facial expression that you're feeling ${emotion}. `;
+                        }
+                        
+                        // Address stress level
+                        if (assessment.stress_level === 'high') {
+                            greeting += "I can see you're experiencing a high level of stress right now. That must be really challenging, and I want you to know that you're not alone. ";
+                        } else if (assessment.stress_level === 'moderate') {
+                            greeting += "I understand you're dealing with some stress. It's completely normal, and together we can work on strategies to help you feel better. ";
+                        } else {
+                            greeting += "It's good to see you're managing your stress relatively well. Let's make sure we keep it that way. ";
+                        }
+                        
+                        // Address primary concerns
+                        if (assessment.primary_concerns && assessment.primary_concerns.length > 0) {
+                            greeting += "\n\nI noticed a few areas that might need extra attention:\n";
+                            assessment.primary_concerns.forEach(concern => {
+                                greeting += `• ${concern}\n`;
+                            });
+                            greeting += "\n";
+                        }
+                        
+                        // Address hopelessness if present
+                        if (assessment.hopelessness && (assessment.hopelessness === 'often' || assessment.hopelessness === 'frequently')) {
+                            greeting += "I'm particularly concerned about the hopelessness you've been feeling. These feelings are real and valid, but they don't have to define your future. I'm here to help you through this. ";
+                        }
+                        
+                        // Mention stress sources if provided
+                        if (assessment.stress_sources) {
+                            greeting += `\n\nYou mentioned that your main sources of stress are: ${assessment.stress_sources.substring(0, 150)}${assessment.stress_sources.length > 150 ? '...' : ''}`;
+                        }
+                        
+                        greeting += "\n\nThis is a safe, judgment-free space. What would you like to talk about first?";
+                        
+                        addMessage('ai', greeting);
+                        
+                        // Add follow-up message
+                        setTimeout(() => {
+                            let followUp = "💙 I'm here to listen and support you. We can talk about anything that's on your mind - your feelings, your challenges, or even just how your day is going. ";
+                            followUp += "What matters most to you right now?";
+                            addMessage('ai', followUp);
+                        }, 3000);
+                        
+                        // Suggest music and games based on assessment
+                        suggestMusicIfNeeded(assessment);
+                        suggestGameIfNeeded(assessment);
+                        
+                    } catch (e) {
+                        console.error('Error parsing assessment:', e);
+                        // Fallback for old format
+                        addMessage('ai', "👋 Hello! I'm your AI companion here to support your mental wellness journey. How can I help you today?");
+                    }
+                }, 1000);
+            } else {
+                // No assessment completed - generic welcome
+                setTimeout(() => {
+                    addMessage('ai', "👋 Welcome to NeuroBloom! I'm your AI companion here to support your mental wellness. How are you feeling today?");
+                }, 1000);
+            }
+        });
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage('user', message);
+            input.value = '';
+            messageCount++; // Increment message counter
+            
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.add('active');
+            
+            try {
+                // Include initial assessment in first message context
+                const initialAssessment = localStorage.getItem('initialPsychAssessment');
+                
+                const requestBody = {
+                    message: message,
+                    sessionId: sessionId,
+                    userId: userId
+                };
+                
+                // Add initial assessment to context for first user message
+                if (initialAssessment && messageCount === 1) {
+                    requestBody.context = {
+                        initialAssessment: initialAssessment
+                    };
+                }
+                
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                const data = await response.json();
+                
+                typing.classList.remove('active');
+                
+                if (data.success) {
+                    addMessage('ai', data.response);
+                } else {
+                    addMessage('ai', "I'm sorry, I'm having trouble responding right now. Please try again.");
+                }
+            } catch (err) {
+                console.error('Error sending message:', err);
+                typing.classList.remove('active');
+                addMessage('ai', "I'm sorry, I'm having trouble connecting. Please check your internet connection.");
+            }
+        }
+
+        document.getElementById('sendButton').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        window.addEventListener('beforeunload', function(e) {
+            if (conversationStarted && entryEmotionCaptured) {
+                showEmotionCapture('exit');
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Music Player Functions
+        function showMusicPlayer(musicUrl, description) {
+            const player = document.getElementById('musicPlayer');
+            const audio = document.getElementById('healingAudio');
+            const desc = document.getElementById('musicDescription');
+            
+            audio.src = musicUrl;
+            audio.controls = true;
+            audio.loop = true;
+            desc.textContent = description;
+            
+            player.style.display = 'block';
+            
+            // Auto-play with user interaction (browser requirement)
+            audio.play().catch(err => {
+                console.log('Auto-play prevented. User must click play.');
+            });
+        }
+
+        document.getElementById('closeMusicBtn').addEventListener('click', function() {
+            const player = document.getElementById('musicPlayer');
+            const audio = document.getElementById('healingAudio');
+            audio.pause();
+            player.style.display = 'none';
+        });
+
+        // Function to suggest music based on assessment
+        function suggestMusicIfNeeded(assessment) {
+            if (musicSuggested) return;
+            
+            const stressLevel = assessment.stress_level || assessment.stressLevel;
+            const emotionalState = assessment.emotional_state || assessment.emotionalState;
+            
+            if (stressLevel === 'high' || emotionalState === 'struggling') {
+                musicSuggested = true;
+                setTimeout(() => {
+                    addMessage('ai', '🎵 I\'d like to suggest some calming music that might help you relax. Music therapy has been shown to reduce stress and anxiety. Would you like me to play some healing music for you?');
+                    
+                    // Add quick reply buttons for music
+                    const container = document.getElementById('messagesContainer');
+                    const musicOptions = document.createElement('div');
+                    musicOptions.className = 'quick-replies';
+                    musicOptions.innerHTML = `
+                        <button class="quick-reply-btn" onclick="playHealingMusic()">🎵 Yes, play music</button>
+                        <button class="quick-reply-btn" onclick="declineMusic()">Maybe later</button>
+                    `;
+                    container.appendChild(musicOptions);
+                    container.scrollTop = container.scrollHeight;
+                }, 5000);
+            }
+        }
+
+        window.playHealingMusic = function() {
+            showMusicPlayer('/static/audio/4ca1fa5cdc33a49f464348452a2c086e.mp3', 'Calming meditation music to help reduce stress and promote relaxation');
+            addMessage('ai', '✨ I\'ve started playing some calming music for you. Take a few deep breaths and allow yourself to relax. You can pause it anytime using the player on the right.');
+            document.querySelectorAll('.quick-replies').forEach(el => el.remove());
+        };
+
+        window.declineMusic = function() {
+            addMessage('user', 'Maybe later');
+            addMessage('ai', 'No problem! Let me know if you change your mind. I\'m here to support you in any way you need.');
+            document.querySelectorAll('.quick-replies').forEach(el => el.remove());
+        };
+
+        // Function to suggest games based on assessment
+        function suggestGameIfNeeded(assessment) {
+            if (gameSuggested) return;
+            
+            const stressLevel = assessment.stress_level || assessment.stressLevel;
+            const emotionalState = assessment.emotional_state || assessment.emotionalState;
+            
+            if (stressLevel === 'high' || stressLevel === 'moderate' || emotionalState === 'struggling' || emotionalState === 'neutral') {
+                gameSuggested = true;
+                setTimeout(() => {
+                    addMessage('ai', '🎮 I notice you might benefit from some therapeutic activities. We have calming games designed to help reduce stress and improve your mood. Would you like to try one?');
+                    
+                    // Add game suggestion buttons
+                    const container = document.getElementById('messagesContainer');
+                    const gameOptions = document.createElement('div');
+                    gameOptions.className = 'quick-replies';
+                    gameOptions.innerHTML = `
+                        <button class="quick-reply-btn" onclick="openGamesPage()">🎮 Yes, show me games</button>
+                        <button class="quick-reply-btn" onclick="declineGame()">Not right now</button>
+                    `;
+                    container.appendChild(gameOptions);
+                    container.scrollTop = container.scrollHeight;
+                }, 8000);
+            }
+        }
+
+        window.openGamesPage = function() {
+            // Store game session info
+            localStorage.setItem('gameSessionStart', Date.now());
+            localStorage.setItem('gameRecommendedByAI', 'true');
+            window.location.href = '/games';
+        };
+
+        window.declineGame = function() {
+            addMessage('user', 'Not right now');
+            addMessage('ai', 'That\'s okay! The games are always available when you feel ready. We can continue talking, or I can suggest other activities that might help.');
+            document.querySelectorAll('.quick-replies').forEach(el => el.remove());
+        };
+    </script>
+    
+    <!-- Background Emotion Tracking (runs every 20 seconds, no popup) -->
+    <script src="/static/js/background_emotion_tracker.js"></script>
+</body>
+</html>

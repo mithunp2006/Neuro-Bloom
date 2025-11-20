@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroBloom - The AI Companion Who Cares</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ====================================================================
+           NEUROBLOOM MEDICAL THEME - Professional Orange Palette
+           Primary: #FF6B35 (Medical Orange)
+           Secondary: #F7931E (Warm Orange)
+           Accent: #FFA500 (Bright Orange)
+           Neutral: #2C3E50 (Dark Gray), #ECF0F1 (Light Gray), #FFFFFF (White)
+           ==================================================================== */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #2C3E50;
+            overflow-x: hidden;
+            background: #FFFFFF;
+            line-height: 1.6;
+        }
+
+        /* Psychological Assessment Modal */
+        .psych-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 62, 80, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .psych-modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .psych-modal-content {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 24px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+            position: relative;
+        }
+
+        .psych-modal-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .psych-modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .psych-modal-subtitle {
+            font-size: 1rem;
+            color: #5A6C7D;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .psych-input-field {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #E8E8E8;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #FAFAFA;
+        }
+
+        .psych-input-field:focus {
+            border-color: #FF6B35;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .psych-input-field::placeholder {
+            color: #95A5A6;
+        }
+
+        .psych-modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .psych-submit-btn, .psych-skip-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .psych-submit-btn {
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .psych-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .psych-submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .psych-skip-btn {
+            background: transparent;
+            color: #7F8C8D;
+            border: 2px solid #E8E8E8;
+        }
+
+        .psych-skip-btn:hover {
+            background: #F5F5F5;
+            border-color: #D0D0D0;
+            transform: translateY(-2px);
+        }
+
+        .psych-success-msg {
+            display: none;
+            color: #27AE60;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 15px;
+            animation: pulse 0.6s ease;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0; transform: scale(0.9); }
+            50% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .psych-privacy-note {
+            font-size: 0.85rem;
+            color: #95A5A6;
+            margin-top: 20px;
+            line-height: 1.4;
+        }
+
+        .psych-privacy-note i {
+            color: #FF6B35;
+            margin-right: 5px;
+        }
+
+        /* Multi-Question Styles */
+        .psych-question-card {
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+
+        .psych-question-card.active {
+            display: block;
+        }
+
+        .psych-question-text {
+            font-weight: 600;
+            color: #2C3E50;
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .psych-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .psych-option-btn {
+            padding: 16px 20px;
+            border: 2px solid #E8E8E8;
+            border-radius: 12px;
+            background: #FAFAFA;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            text-align: left;
+            transition: all 0.3s ease;
+            color: #2C3E50;
+            font-weight: 500;
+        }
+
+        .psych-option-btn:hover {
+            border-color: #FF6B35;
+            background: white;
+            transform: translateX(5px);
+        }
+
+        .psych-option-btn.selected {
+            border-color: #FF6B35;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(247, 147, 30, 0.1));
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .psych-slider-container {
+            margin: 20px 0;
+        }
+
+        .psych-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #27AE60, #F39C12, #E74C3C);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .psych-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #FF6B35;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .psych-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #FF6B35;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .psych-slider-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #5A6C7D;
+        }
+
+        .psych-slider-labels span:nth-child(2) {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FF6B35;
+        }
+
+        .psych-emoji-display {
+            text-align: center;
+            font-size: 4rem;
+            margin-top: 20px;
+            animation: pulse 0.3s ease;
+        }
+
+        .psych-modal-progress {
+            font-size: 0.9rem;
+            color: #FF6B35;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 600px) {
+            .psych-modal-content {
+                padding: 40px 30px;
+            }
+
+            .psych-modal-title {
+                font-size: 1.5rem;
+            }
+
+            .psych-modal-actions {
+                flex-direction: column;
+            }
+
+            .psych-submit-btn, .psych-skip-btn {
+                min-width: 100%;
+            }
+
+            .psych-option-btn {
+                font-size: 0.95rem;
+                padding: 14px 16px;
+            }
+
+            .psych-emoji-display {
+                font-size: 3rem;
+            }
+        }
+
+        /* Header Navigation */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: transparent;
+            backdrop-filter: blur(0px);
+            box-shadow: none;
+            transition: all 0.4s ease;
+        }
+
+        .header.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.1);
+            border-bottom: 2px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .header.scrolled .nav-links a,
+        .header.scrolled .logo {
+            color: #2C3E50;
+            text-shadow: none;
+        }
+
+        .header.scrolled .nav-links a:hover {
+            color: #FF6B35;
+        }
+
+        .nav-links a,
+        .logo {
+            transition: color 0.4s ease;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo i {
+            color: #FF6B35;
+            filter: drop-shadow(0 2px 4px rgba(255, 107, 53, 0.3));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #FF6B35, #F7931E);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-links a:hover {
+            color: #FF6B35;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cta-button {
+            padding: 0.9rem 2rem;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.25);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(255, 107, 53, 0.35);
+            background: linear-gradient(135deg, #F7931E 0%, #FFA500 100%);
+        }
+
+        /* New Replika-style Navigation */
+        .Header__Navigation-sc-1xqcuhf-1 {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bAMePK {
+            width: 100%;
+        }
+
+        .Header__NavigationList-sc-1xqcuhf-2 {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .kwSBUP {
+            margin: 0;
+            padding: 0;
+        }
+
+        .Header__DesktopOnlyNavigationList-sc-1xqcuhf-3 {
+            flex: 1;
+        }
+
+        .eiztAM {
+            justify-content: flex-start;
+        }
+
+        .Header__NavigationItem-sc-1xqcuhf-5 {
+            list-style: none;
+        }
+
+        .bwBDPL a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .bwBDPL a:hover {
+            color: #FF6B35;
+        }
+
+        .Header__LogoRoot-sc-1xqcuhf-8 {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cbkfuu {
+            display: flex;
+            align-items: center;
+        }
+
+        .Header__Logo-sc-1xqcuhf-9 {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .iVcuTT {
+            transition: opacity 0.3s;
+        }
+
+        .iVcuTT:hover {
+            opacity: 0.8;
+        }
+
+        .HiddenText-sc-1s4itxd-0 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .dmDTre {
+            display: none;
+        }
+
+        .Header__LogIn-sc-1xqcuhf-7 {
+            margin-right: 1rem;
+        }
+
+        .duVGkp a {
+            font-weight: 600;
+        }
+
+        .Header__CreateAccount-sc-1xqcuhf-10 {
+            padding: 1.2rem 3rem;
+            background: rgba(255, 107, 53, 0.15);
+            color: white !important;
+            border: 2px solid rgba(255, 107, 53, 0.6);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.2);
+            text-shadow: none !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .eaiNnU:hover {
+            background: #FF6B35;
+            border-color: #FF6B35;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .header.scrolled .bwBDPL a {
+            color: #2C3E50;
+            text-shadow: none;
+        }
+
+        .header.scrolled .bwBDPL a:hover {
+            color: #FF6B35;
+        }
+
+        .header.scrolled .Header__Logo-sc-1xqcuhf-9 span {
+            color: #2C3E50 !important;
+            text-shadow: none !important;
+        }
+
+        /* Hero Section with Video Background */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translateX(-50%) translateY(-50%);
+            z-index: 0;
+            opacity: 1;
+            object-fit: cover;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.4) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 2rem;
+        }
+
+        .hero-subtitle {
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.3s forwards;
+        }
+
+        .hero-title {
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+        }
+
+        .hero-description {
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.9s forwards;
+        }
+
+        .hero-buttons {
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.2s forwards;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 0.8rem;
+            line-height: 1.1;
+            color: white;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+            letter-spacing: -1px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.8rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            letter-spacing: 0.4px;
+        }
+
+        /* New Replika-style classes */
+        .FadeIn__FadeInRoot-sc-k33vtw-0 {
+            opacity: 1 !important;
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        .keYukv {
+            animation-delay: 0.3s;
+        }
+
+        .fCUbHR {
+            animation-delay: 0.6s;
+        }
+
+        .Jumbotron__Title-sc-pr8bkv-4 {
+            font-size: 4.5rem !important;
+            font-weight: 900 !important;
+            margin-bottom: 1.5rem !important;
+            line-height: 1.1 !important;
+            color: white !important;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5) !important;
+            letter-spacing: -1px !important;
+            display: block !important;
+            visibility: visible !important;
+        }
+
+        .fjIaVg {
+            font-weight: 900 !important;
+            color: white !important;
+        }
+
+        .Jumbotron__SubTitle-sc-pr8bkv-5 {
+            font-size: 1.6rem !important;
+            font-weight: 600 !important;
+            color: white !important;
+            margin-bottom: 3rem !important;
+            line-height: 1.6 !important;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+            letter-spacing: 0.4px !important;
+            display: block !important;
+            visibility: visible !important;
+        }
+
+        .jHqrLC {
+            font-weight: 600 !important;
+            color: white !important;
+        }
+
+        .hero-tagline {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            letter-spacing: 0.4px;
+        }
+
+        .hero-text {
+            position: relative;
+            display: inline-block;
+            padding: 0.4rem 1.4rem;
+            margin: 0 auto 0.8rem;
+            overflow: hidden;
+            border-radius: 999px;
+            cursor: default;
+            z-index: 1;
+        }
+
+        .hero-text::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.4), rgba(247, 147, 30, 0.35));
+            transition: height 0.4s ease;
+            z-index: -1;
+        }
+
+        .hero-text:hover::before {
+            height: 100%;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .primary-btn {
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 6px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(255, 107, 53, 0.4);
+            background: linear-gradient(135deg, #F7931E 0%, #FFA500 100%);
+        }
+
+        .secondary-btn {
+            padding: 1.3rem 3rem;
+            background: rgba(255, 107, 53, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 107, 53, 0.6);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .secondary-btn:hover {
+            background: #FF6B35;
+            border-color: #FF6B35;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(255, 107, 53, 0.35);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 8rem 3rem;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF5F0 100%);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 5rem;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: #2C3E50;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #FF6B35, #F7931E);
+            border-radius: 2px;
+        }
+
+        .section-description {
+            font-size: 1.3rem;
+            color: #5A6C7D;
+            line-height: 1.7;
+            margin-top: 2rem;
+        }
+
+        .features-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            border: 2px solid #F0F0F0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.15);
+            border-color: #FF6B35;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.25);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .feature-icon i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .feature-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #2C3E50;
+        }
+
+        .feature-text {
+            font-size: 1.1rem;
+            color: #5A6C7D;
+            line-height: 1.7;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 8rem 3rem;
+            background: linear-gradient(135deg, #FFF5F0 0%, #FFE8DC 100%);
+        }
+
+        .steps-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step-number {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            margin: 0 auto 2rem;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+            border: 4px solid white;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #2C3E50;
+        }
+
+        .step-description {
+            font-size: 1.1rem;
+            color: #5A6C7D;
+            line-height: 1.7;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 8rem 3rem;
+            background: white;
+        }
+
+        .testimonials-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            border-left: 5px solid #FF6B35;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.15);
+        }
+
+        .testimonial-text {
+            font-size: 1.2rem;
+            color: #2C3E50;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-style: italic;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        
+        .testimonial-text::before {
+            content: '"';
+            position: absolute;
+            left: 0;
+            top: -10px;
+            font-size: 3rem;
+            color: #FF6B35;
+            opacity: 0.3;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.25);
+        }
+
+        .author-info h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-bottom: 0.3rem;
+        }
+
+        .author-info p {
+            font-size: 0.95rem;
+            color: #5A6C7D;
+        }
+
+
+
+        /* Footer - Professional Medical Design */
+        .footer {
+            background: #FFFFFF;
+            color: #2C3E50;
+            padding: 5rem 3rem 2.5rem;
+            border-top: 3px solid #FF9966;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr;
+            gap: 4rem;
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid #E8EDF2;
+        }
+
+        .footer-section h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #2C3E50;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .footer-section h3 i {
+            color: #FF9966;
+            font-size: 1.3rem;
+        }
+
+        .footer-section .brand-description {
+            color: #5A6C7D;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        
+        .footer-logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #FF9966, #FFB380);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(255, 153, 102, 0.25);
+        }
+        
+        .footer-logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2C3E50;
+            letter-spacing: -0.5px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.9rem;
+        }
+
+        .footer-links a {
+            color: #5A6C7D;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.95rem;
+            padding: 0.4rem 0.5rem;
+            border-radius: 6px;
+            margin-left: -0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: #FF9966;
+            background: rgba(255, 153, 102, 0.08);
+            padding-left: 1rem;
+        }
+        
+        .footer-links a i {
+            font-size: 1rem;
+            color: #FF9966;
+            font-weight: 300;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-link {
+            width: 42px;
+            height: 42px;
+            background: #F8F9FA;
+            border: 2px solid #E8EDF2;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5A6C7D;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .social-link:hover {
+            background: linear-gradient(135deg, #FF9966, #FFB380);
+            color: white;
+            border-color: #FF9966;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(255, 153, 102, 0.25);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            color: #95A5A6;
+            font-size: 0.9rem;
+            padding-top: 2rem;
+        }
+        
+        .footer-bottom p {
+            margin: 0;
+        }
+        
+        .footer-bottom a {
+            color: #FF9966;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-bottom a:hover {
+            color: #FF7744;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .features-grid,
+            .steps-container,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer {
+                padding: 3rem 1.5rem 2rem;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            
+            .social-links {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Psychological Assessment Modal -->
+    <div class="psych-modal-overlay" id="psychModal" role="dialog" aria-labelledby="psychQuestion" aria-modal="true">
+        <div class="psych-modal-content">
+            <h2 id="psychQuestion" class="psych-modal-title">Welcome to NeuroBloom!</h2>
+            <p class="psych-modal-subtitle" id="psychSubtitle">We need this information to make your experience more relevant & safe.</p>
+            <p class="psych-modal-progress" id="psychProgress" style="font-size: 0.9rem; color: #FF6B35; font-weight: 600; margin-bottom: 15px;">
+                Question <span id="currentQ">1</span> of <span id="totalQ">17</span>
+            </p>
+            
+            <div id="questionContainer">
+                <!-- Question 1: Name -->
+                <div class="psych-question-card active" data-question="1">
+                    <p class="psych-question-text" style="font-weight: 600; color: #2C3E50; font-size: 1.15rem; margin-bottom: 20px;">
+                        What should we call you?
+                    </p>
+                    <input 
+                        type="text"
+                        class="psych-input-field" 
+                        id="psychInputName" 
+                        placeholder="Enter your name..."
+                        maxlength="50"
+                        style="width: 100%; padding: 14px 20px; font-size: 1rem;"
+                    />
+                </div>
+
+                <!-- Question 2: Age Category -->
+                <div class="psych-question-card" data-question="2">
+                    <p class="psych-question-text" style="font-weight: 600; color: #2C3E50; font-size: 1.15rem; margin-bottom: 20px;">
+                        How old are you?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="under_18">Under 18</button>
+                        <button class="psych-option-btn" data-value="18_24">18-24</button>
+                        <button class="psych-option-btn" data-value="25_34">25-34</button>
+                        <button class="psych-option-btn" data-value="35_44">35-44</button>
+                        <button class="psych-option-btn" data-value="45_54">45-54</button>
+                        <button class="psych-option-btn" data-value="55_64">55-64</button>
+                        <button class="psych-option-btn" data-value="65_plus">65 and over</button>
+                    </div>
+                </div>
+
+                <!-- Question 3: Emotion Capture -->
+                <div class="psych-question-card" data-question="3">
+                    <p class="psych-question-text" style="font-weight: 600; color: #2C3E50; font-size: 1.15rem; margin-bottom: 20px;">
+                        Let's capture your current emotion
+                    </p>
+                    <p style="color: #666; margin-bottom: 20px; font-size: 0.95rem;">
+                        We'll take a quick photo to understand how you're feeling right now. This helps us provide better support.
+                    </p>
+                    <video id="emotionCaptureVideo" autoplay playsinline style="width: 100%; max-width: 400px; border-radius: 10px; margin-bottom: 15px; background: #000; display: none;"></video>
+                    <canvas id="emotionCaptureCanvas" style="display: none;"></canvas>
+                    <div id="emotionCaptureStatus" style="padding: 20px; background: #f5f5f5; border-radius: 10px; margin-bottom: 15px;">
+                        <i class="fas fa-camera" style="font-size: 3rem; color: #FF6B35; margin-bottom: 10px;"></i>
+                        <p style="margin: 0; color: #666;">Click "Capture Emotion" to begin</p>
+                    </div>
+                    <button class="psych-option-btn" id="captureEmotionBtn" style="width: 100%; text-align: center; justify-content: center;">
+                        📸 Capture Emotion
+                    </button>
+                </div>
+
+                <!-- Question 4: Overwhelmed by responsibilities -->
+                <div class="psych-question-card" data-question="4">
+                    <p class="psych-question-text">
+                        Over the past two weeks, how often have you felt overwhelmed by your responsibilities?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="not_at_all">Not at all</button>
+                        <button class="psych-option-btn" data-value="several_days">Several days</button>
+                        <button class="psych-option-btn" data-value="more_than_half">More than half the days</button>
+                        <button class="psych-option-btn" data-value="nearly_every_day">Nearly every day</button>
+                    </div>
+                </div>
+
+                <!-- Question 5: Sleep quality -->
+                <div class="psych-question-card" data-question="5">
+                    <p class="psych-question-text">
+                        How well are you sleeping, and do you wake up feeling rested?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="sleeping_well">Sleeping well, waking rested</button>
+                        <button class="psych-option-btn" data-value="some_issues">Some sleep issues, not always rested</button>
+                        <button class="psych-option-btn" data-value="poor_sleep">Poor sleep, rarely feel rested</button>
+                        <button class="psych-option-btn" data-value="severe_issues">Severe sleep problems</button>
+                    </div>
+                </div>
+
+                <!-- Question 6: Irritation/Frustration -->
+                <div class="psych-question-card" data-question="6">
+                    <p class="psych-question-text">
+                        Have you noticed yourself getting irritated or frustrated more easily than usual?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No, not really</button>
+                        <button class="psych-option-btn" data-value="sometimes">Sometimes</button>
+                        <button class="psych-option-btn" data-value="often">Often</button>
+                        <button class="psych-option-btn" data-value="constantly">Almost constantly</button>
+                    </div>
+                </div>
+
+                <!-- Question 7: Trouble focusing -->
+                <div class="psych-question-card" data-question="7">
+                    <p class="psych-question-text">
+                        Are you having trouble focusing or keeping your mind on tasks?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No issues with focus</button>
+                        <button class="psych-option-btn" data-value="mild">Mild difficulty</button>
+                        <button class="psych-option-btn" data-value="moderate">Moderate difficulty</button>
+                        <button class="psych-option-btn" data-value="severe">Severe difficulty</button>
+                    </div>
+                </div>
+
+                <!-- Question 8: Physical symptoms -->
+                <div class="psych-question-card" data-question="8">
+                    <p class="psych-question-text">
+                        Have you been experiencing physical symptoms like headaches, muscle tension, stomach issues, or fatigue?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="none">No physical symptoms</button>
+                        <button class="psych-option-btn" data-value="occasional">Occasional symptoms</button>
+                        <button class="psych-option-btn" data-value="frequent">Frequent symptoms</button>
+                        <button class="psych-option-btn" data-value="constant">Constant symptoms</button>
+                    </div>
+                </div>
+
+                <!-- Question 9: Anxiety -->
+                <div class="psych-question-card" data-question="9">
+                    <p class="psych-question-text">
+                        Do you feel anxious or "on edge" even when nothing specific is happening?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="rarely">Rarely or never</button>
+                        <button class="psych-option-btn" data-value="sometimes">Sometimes</button>
+                        <button class="psych-option-btn" data-value="often">Often</button>
+                        <button class="psych-option-btn" data-value="always">Almost always</button>
+                    </div>
+                </div>
+
+                <!-- Question 10: Avoidance -->
+                <div class="psych-question-card" data-question="10">
+                    <p class="psych-question-text">
+                        Have you been avoiding tasks or people because they feel like "too much"?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No avoidance</button>
+                        <button class="psych-option-btn" data-value="occasionally">Occasionally</button>
+                        <button class="psych-option-btn" data-value="frequently">Frequently</button>
+                        <button class="psych-option-btn" data-value="constantly">Almost constantly</button>
+                    </div>
+                </div>
+
+                <!-- Question 11: Social withdrawal -->
+                <div class="psych-question-card" data-question="11">
+                    <p class="psych-question-text">
+                        Are you withdrawing from friends or activities you normally enjoy?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No, staying engaged</button>
+                        <button class="psych-option-btn" data-value="somewhat">Somewhat withdrawn</button>
+                        <button class="psych-option-btn" data-value="mostly">Mostly withdrawn</button>
+                        <button class="psych-option-btn" data-value="completely">Completely withdrawn</button>
+                    </div>
+                </div>
+
+                <!-- Question 12: Coping mechanisms -->
+                <div class="psych-question-card" data-question="12">
+                    <p class="psych-question-text">
+                        Are you relying more than usual on caffeine, nicotine, alcohol, food, or other habits to cope?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No change in habits</button>
+                        <button class="psych-option-btn" data-value="slight">Slight increase</button>
+                        <button class="psych-option-btn" data-value="moderate">Moderate increase</button>
+                        <button class="psych-option-btn" data-value="significant">Significant increase</button>
+                    </div>
+                </div>
+
+                <!-- Question 13: Problem magnification -->
+                <div class="psych-question-card" data-question="13">
+                    <p class="psych-question-text">
+                        Do small problems feel bigger than they logically should?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No, things feel proportional</button>
+                        <button class="psych-option-btn" data-value="sometimes">Sometimes</button>
+                        <button class="psych-option-btn" data-value="often">Often</button>
+                        <button class="psych-option-btn" data-value="always">Almost always</button>
+                    </div>
+                </div>
+
+                <!-- Question 14: Duration of stress -->
+                <div class="psych-question-card" data-question="14">
+                    <p class="psych-question-text">
+                        How long have you been feeling this level of stress?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="days">Just a few days</button>
+                        <button class="psych-option-btn" data-value="weeks">A few weeks</button>
+                        <button class="psych-option-btn" data-value="months">Several months</button>
+                        <button class="psych-option-btn" data-value="longer">Longer than 6 months</button>
+                    </div>
+                </div>
+
+                <!-- Question 15: Sources of stress -->
+                <div class="psych-question-card" data-question="15">
+                    <p class="psych-question-text">
+                        What are the top three sources of stress in your life right now?
+                    </p>
+                    <textarea 
+                        class="psych-input-field" 
+                        id="psychInputStressSources" 
+                        placeholder="E.g., work deadlines, relationship issues, financial concerns..."
+                        rows="4"
+                        maxlength="300"
+                        style="resize: vertical; min-height: 100px;"
+                    ></textarea>
+                </div>
+
+                <!-- Question 16: Coping response -->
+                <div class="psych-question-card" data-question="16">
+                    <p class="psych-question-text">
+                        What do you usually do first when you feel stressed, and does it help?
+                    </p>
+                    <textarea 
+                        class="psych-input-field" 
+                        id="psychInputCoping" 
+                        placeholder="Share your typical coping strategies and whether they're effective..."
+                        rows="4"
+                        maxlength="300"
+                        style="resize: vertical; min-height: 100px;"
+                    ></textarea>
+                </div>
+
+                <!-- Question 17: Hopelessness -->
+                <div class="psych-question-card" data-question="17">
+                    <p class="psych-question-text">
+                        Do you ever feel hopeless or think that things won't improve?
+                    </p>
+                    <div class="psych-options">
+                        <button class="psych-option-btn" data-value="no">No, I'm hopeful</button>
+                        <button class="psych-option-btn" data-value="occasionally">Occasionally</button>
+                        <button class="psych-option-btn" data-value="often">Often</button>
+                        <button class="psych-option-btn" data-value="frequently">Very frequently</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="psych-modal-actions" id="modalActions">
+                <button class="psych-submit-btn" id="psychNextBtn" style="width: 100%; max-width: 400px;">Next</button>
+            </div>
+            
+            <div id="psychSuccessMsg" class="psych-success-msg">
+                ✨ Thank you! Preparing your personalized experience...
+            </div>
+            
+            <p class="psych-privacy-note">
+                <i class="fas fa-lock"></i>
+                Your responses are private and used only to enhance your experience.
+            </p>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <nav class="Header__Navigation-sc-1xqcuhf-1 bAMePK">
+            <ul class="Header__NavigationList-sc-1xqcuhf-2 Header__DesktopOnlyNavigationList-sc-1xqcuhf-3 kwSBUP eiztAM">
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/" target="_self">Home</a></li>
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/camera" target="_self">Emotion Detection</a></li>
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/games" target="_self">Games</a></li>
+            </ul>
+            <div class="Header__LogoRoot-sc-1xqcuhf-8 cbkfuu">
+                <a class="Header__Logo-sc-1xqcuhf-9 iVcuTT" href="/" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div class="HiddenText-sc-1s4itxd-0 dmDTre">NeuroBloom logo</div>
+                    <span style="color: white; font-size: 1.8rem; font-weight: 800; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); backdrop-filter: blur(2px);">NeuroBloom</span>
+                </a>
+            </div>
+            <ul class="Header__NavigationList-sc-1xqcuhf-2 kwSBUP">
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 Header__LogIn-sc-1xqcuhf-7 bwBDPL duVGkp"><a href="/dashboard" target="_self">Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <video class="hero-video" autoplay muted loop playsinline>
+            <source src="{{ url_for('static', filename='video/replika_bg_opt.mp4') }}" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="FadeIn__FadeInRoot-sc-k33vtw-0 keYukv Jumbotron__Title-sc-pr8bkv-4 fjIaVg">The AI companion who cares</h1>
+            <p class="FadeIn__FadeInRoot-sc-k33vtw-0 fCUbHR Jumbotron__SubTitle-sc-pr8bkv-5 jHqrLC">Always here to listen and talk.<br>Always on your side</p>
+            <a tabindex="-1" href="/chatbot" target="_self" class="Header__CreateAccount-sc-1xqcuhf-10 eaiNnU" style="margin-top: 1rem; display: inline-block;">Start Talking</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="section-header">
+            <h2 class="section-title">Your companion for mental wellness</h2>
+            <p class="section-description">
+                NeuroBloom combines advanced AI with therapeutic techniques to support your mental health journey
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 class="feature-title">Empathetic Conversations</h3>
+                <p class="feature-text">
+                    Chat with an AI that truly listens and responds with understanding, adapting to your emotional state in real-time.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="feature-title">Emotion Recognition</h3>
+                <p class="feature-text">
+                    Advanced emotion detection helps our AI understand how you're feeling and respond with appropriate support.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-vr-cardboard"></i>
+                </div>
+                <h3 class="feature-title">VR Therapy</h3>
+                <p class="feature-text">
+                    Immerse yourself in calming virtual environments designed to reduce stress and promote relaxation.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-music"></i>
+                </div>
+                <h3 class="feature-title">Music Therapy</h3>
+                <p class="feature-text">
+                    Therapeutic music experiences with beautiful visualizations to help you relax and heal.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Progress Tracking</h3>
+                <p class="feature-text">
+                    Monitor your emotional well-being over time with detailed insights and personalized recommendations.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Safe & Private</h3>
+                <p class="feature-text">
+                    Your conversations are completely private and secure. We never share your personal information.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="section-header">
+            <h2 class="section-title">How NeuroBloom works</h2>
+            <p class="section-description">
+                Get started in three simple steps and begin your journey to better mental wellness
+            </p>
+        </div>
+
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Create Your Profile</h3>
+                <p class="step-description">
+                    Tell us about yourself in a quick onboarding process. We'll personalize your experience.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3 class="step-title">Start Chatting</h3>
+                <p class="step-description">
+                    Begin conversations with your AI companion. Share your thoughts, feelings, and experiences.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Explore Therapies</h3>
+                <p class="step-description">
+                    Access VR therapy, music therapy, and personalized activities to support your wellness.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="testimonials">
+        <div class="section-header">
+            <h2 class="section-title">What our users say</h2>
+            <p class="section-description">
+                Real stories from people who've found support with NeuroBloom
+            </p>
+        </div>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    "NeuroBloom has been a game-changer for my anxiety. Having someone to talk to anytime, without judgment, has made such a difference."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">S</div>
+                    <div class="author-info">
+                        <h4>Sarah M.</h4>
+                        <p>Using for 3 months</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    "The VR therapy sessions help me unwind after stressful days. I love the calming environments and music visualizations."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">J</div>
+                    <div class="author-info">
+                        <h4>James K.</h4>
+                        <p>Using for 6 months</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    "I was skeptical at first, but the emotion recognition really works. The AI responds with such empathy and understanding."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">M</div>
+                    <div class="author-info">
+                        <h4>Maria L.</h4>
+                        <p>Using for 4 months</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <span class="footer-logo-text">NeuroBloom</span>
+                </div>
+                <p class="brand-description">
+                    Your trusted AI companion for mental wellness. We provide professional, compassionate support for your emotional well-being journey, combining advanced technology with genuine care.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h3><i class="far fa-lightbulb"></i> Services</h3>
+                <ul class="footer-links">
+                    <li><a href="#features"><i class="far fa-check-circle"></i> Features</a></li>
+                    <li><a href="#how-it-works"><i class="far fa-compass"></i> How It Works</a></li>
+                    <li><a href="/chatbot"><i class="far fa-comments"></i> AI Therapy Chat</a></li>
+                    <li><a href="/vr-games"><i class="far fa-eye"></i> VR Wellness</a></li>
+                    <li><a href="/camera"><i class="far fa-smile"></i> Emotion Detection</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3><i class="far fa-life-ring"></i> Support</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="far fa-question-circle"></i> Help Center</a></li>
+                    <li><a href="#"><i class="far fa-shield-alt"></i> Privacy Policy</a></li>
+                    <li><a href="#"><i class="far fa-file-alt"></i> Terms of Service</a></li>
+                    <li><a href="#"><i class="far fa-envelope"></i> Contact Us</a></li>
+                    <li><a href="#"><i class="far fa-book"></i> Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3><i class="far fa-building"></i> Company</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="far fa-user"></i> About Us</a></li>
+                    <li><a href="#"><i class="far fa-users"></i> Our Team</a></li>
+                    <li><a href="#"><i class="far fa-newspaper"></i> Blog</a></li>
+                    <li><a href="#"><i class="far fa-briefcase"></i> Careers</a></li>
+                    <li><a href="#"><i class="far fa-handshake"></i> Partners</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2024 <a href="/">NeuroBloom</a>. All rights reserved. Your mental wellness matters. | Designed with care for your well-being.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll animations using Intersection Observer
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -80px 0px'
+        };
+
+        const fadeInObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Apply fade-in animation to feature cards
+        document.querySelectorAll('.feature-card, .step, .testimonial-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(40px)';
+            el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            fadeInObserver.observe(el);
+        });
+
+        // Apply fade-in to section titles
+        document.querySelectorAll('.section-title').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            fadeInObserver.observe(el);
+        });
+
+        // Navbar scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize center-bottom chatbot widget
+        console.log('✓ NeuroBloom AI Chatbot ready - click "Start Talking" to begin');
+
+        // ========== Multi-Step Psychological Assessment Modal ==========
+        const psychModal = document.getElementById('psychModal');
+        const psychNextBtn = document.getElementById('psychNextBtn');
+        const psychSkipBtn = document.getElementById('psychSkipBtn');
+        const psychSuccessMsg = document.getElementById('psychSuccessMsg');
+        
+        let currentQuestion = 1;
+        const totalQuestions = 17;
+        const assessmentData = {};
+        let emotionCaptureStream = null;
+        let capturedEmotion = null;
+
+        // Check if user has already completed assessment in this session
+        const hasCompletedAssessment = sessionStorage.getItem('psychAssessmentCompleted');
+
+        if (!hasCompletedAssessment) {
+            // Show modal after 1 second delay (let page load first)
+            setTimeout(() => {
+                psychModal.classList.add('show');
+                const firstInput = document.getElementById('psychInput1');
+                if (firstInput) firstInput.focus();
+            }, 1000);
+        }
+
+        // Update progress indicator
+        function updateProgress() {
+            document.getElementById('currentQ').textContent = currentQuestion;
+            document.getElementById('totalQ').textContent = totalQuestions;
+        }
+
+        // Show specific question
+        function showQuestion(questionNum) {
+            document.querySelectorAll('.psych-question-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            const targetCard = document.querySelector(`[data-question="${questionNum}"]`);
+            if (targetCard) {
+                targetCard.classList.add('active');
+            }
+            
+            // Update button text
+            if (questionNum === totalQuestions) {
+                psychNextBtn.textContent = 'Complete';
+            } else {
+                psychNextBtn.textContent = 'Next';
+            }
+            
+            updateProgress();
+        }
+
+        // Emotion capture functionality
+        async function startEmotionCapture() {
+            try {
+                const video = document.getElementById('emotionCaptureVideo');
+                const status = document.getElementById('emotionCaptureStatus');
+                const btn = document.getElementById('captureEmotionBtn');
+                
+                // Request camera access
+                emotionCaptureStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+                
+                video.srcObject = emotionCaptureStream;
+                video.style.display = 'block';
+                status.innerHTML = '<p style="margin: 0; color: #FF6B35; font-weight: 600;">📸 Capturing your emotion...</p>';
+                btn.style.display = 'none';
+                
+                // Wait for video to load
+                await new Promise(resolve => {
+                    video.onloadedmetadata = () => {
+                        video.play();
+                        resolve();
+                    };
+                });
+                
+                // Wait 2 seconds then capture
+                setTimeout(async () => {
+                    await captureEmotion(video);
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                alert('Unable to access camera. Please grant camera permissions and try again.');
+            }
+        }
+        
+        async function captureEmotion(video) {
+            const canvas = document.getElementById('emotionCaptureCanvas');
+            const status = document.getElementById('emotionCaptureStatus');
+            
+            canvas.width = 640;
+            canvas.height = 480;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 640, 480);
+            
+            // Convert to base64
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+            
+            // Stop camera
+            if (emotionCaptureStream) {
+                emotionCaptureStream.getTracks().forEach(track => track.stop());
+                emotionCaptureStream = null;
+            }
+            video.style.display = 'none';
+            
+            status.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #FF6B35;"></i><p style="margin-top: 10px; color: #666;">Analyzing emotion...</p>';
+            
+            // Send to backend for emotion detection
+            try {
+                const response = await fetch('/api/emotion/detect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image: imageData,
+                        sessionId: sessionStorage.getItem('session_id') || 'assessment_' + Date.now(),
+                        timestamp: new Date().toISOString(),
+                        source: 'initial_assessment'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.emotion) {
+                    capturedEmotion = {
+                        emotion: data.emotion,
+                        confidence: data.confidence,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    status.innerHTML = `
+                        <i class="fas fa-check-circle" style="font-size: 3rem; color: #27AE60; margin-bottom: 10px;"></i>
+                        <p style="margin: 0; color: #27AE60; font-weight: 600;">Emotion captured: ${data.emotion}</p>
+                        <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;">Confidence: ${(data.confidence * 100).toFixed(1)}%</p>
+                    `;
+                    
+                    assessmentData.capturedEmotion = capturedEmotion;
+                    
+                    // Auto-advance after 2 seconds
+                    setTimeout(() => {
+                        if (currentQuestion === 3) {
+                            currentQuestion++;
+                            showQuestion(currentQuestion);
+                        }
+                    }, 2000);
+                    
+                } else {
+                    throw new Error('Failed to detect emotion');
+                }
+                
+            } catch (error) {
+                console.error('Error detecting emotion:', error);
+                status.innerHTML = `
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #e74c3c;"></i>
+                    <p style="margin-top: 10px; color: #666;">Could not detect emotion. You can continue without it.</p>
+                    <button class="psych-option-btn" onclick="currentQuestion++; showQuestion(currentQuestion);" style="width: 100%; margin-top: 10px; text-align: center;">Continue</button>
+                `;
+            }
+        }
+        
+        // Setup emotion capture button
+        document.getElementById('captureEmotionBtn').addEventListener('click', startEmotionCapture);
+        
+        // Validate current question
+        function validateCurrentQuestion() {
+            const questionNum = currentQuestion;
+            const card = document.querySelector(`[data-question="${questionNum}"]`);
+            
+            if (questionNum === 1) {
+                // Name validation
+                const input = document.getElementById('psychInputName').value.trim();
+                if (!input) {
+                    document.getElementById('psychInputName').style.borderColor = '#e74c3c';
+                    document.getElementById('psychInputName').placeholder = 'Please enter your name to continue...';
+                    setTimeout(() => {
+                        document.getElementById('psychInputName').style.borderColor = '#E8E8E8';
+                    }, 2000);
+                    return false;
+                }
+                assessmentData.name = input;
+            } else if (questionNum === 2) {
+                // Age category validation
+                if (!assessmentData.ageCategory) {
+                    highlightOptions(card);
+                    return false;
+                }
+            } else if (questionNum === 3) {
+                // Emotion capture validation
+                if (!capturedEmotion) {
+                    alert('Please capture your emotion before continuing');
+                    return false;
+                }
+            } else if (questionNum === 15) {
+                // Stress sources text
+                const input = document.getElementById('psychInputStressSources').value.trim();
+                if (!input) {
+                    document.getElementById('psychInputStressSources').style.borderColor = '#e74c3c';
+                    document.getElementById('psychInputStressSources').placeholder = 'Please share your stress sources...';
+                    setTimeout(() => {
+                        document.getElementById('psychInputStressSources').style.borderColor = '#E8E8E8';
+                    }, 2000);
+                    return false;
+                }
+                assessmentData.stressSources = input;
+            } else if (questionNum === 16) {
+                // Coping strategies text
+                const input = document.getElementById('psychInputCoping').value.trim();
+                if (!input) {
+                    document.getElementById('psychInputCoping').style.borderColor = '#e74c3c';
+                    document.getElementById('psychInputCoping').placeholder = 'Please share your coping strategies...';
+                    setTimeout(() => {
+                        document.getElementById('psychInputCoping').style.borderColor = '#E8E8E8';
+                    }, 2000);
+                    return false;
+                }
+                assessmentData.copingStrategies = input;
+            } else {
+                // For all other questions with options
+                const questionKey = `q${questionNum}`;
+                if (!assessmentData[questionKey]) {
+                    highlightOptions(card);
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        function highlightOptions(card) {
+            card.querySelectorAll('.psych-option-btn').forEach(btn => {
+                btn.style.borderColor = '#e74c3c';
+                btn.style.animation = 'shake 0.3s';
+            });
+            setTimeout(() => {
+                card.querySelectorAll('.psych-option-btn').forEach(btn => {
+                    btn.style.borderColor = '#E8E8E8';
+                    btn.style.animation = '';
+                });
+            }, 600);
+        }
+
+        // Next/Complete button
+        psychNextBtn.addEventListener('click', async () => {
+            if (!validateCurrentQuestion()) return;
+
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                // Complete assessment
+                psychNextBtn.disabled = true;
+                psychNextBtn.textContent = 'Processing...';
+
+                try {
+                    // Calculate stress score based on responses
+                    const stressScoreMap = {
+                        'not_at_all': 0, 'several_days': 1, 'more_than_half': 2, 'nearly_every_day': 3,
+                        'sleeping_well': 0, 'some_issues': 1, 'poor_sleep': 2, 'severe_issues': 3,
+                        'no': 0, 'sometimes': 1, 'often': 2, 'constantly': 3, 'always': 3,
+                        'mild': 1, 'moderate': 2, 'severe': 3,
+                        'none': 0, 'occasional': 1, 'frequent': 2, 'constant': 3,
+                        'rarely': 0, 'occasionally': 1, 'frequently': 2, 'completely': 3,
+                        'slight': 1, 'significant': 3,
+                        'days': 0, 'weeks': 1, 'months': 2, 'longer': 3
+                    };
+                    
+                    let totalStressScore = 0;
+                    let questionCount = 0;
+                    
+                    for (let i = 4; i <= 14; i++) {
+                        const answer = assessmentData[`q${i}`];
+                        if (answer && stressScoreMap[answer] !== undefined) {
+                            totalStressScore += stressScoreMap[answer];
+                            questionCount++;
+                        }
+                    }
+                    
+                    const averageStressScore = questionCount > 0 ? totalStressScore / questionCount : 1.5;
+                    const stressPercentage = (averageStressScore / 3) * 100;
+                    
+                    let stressLevel = 'moderate';
+                    if (stressPercentage < 33) stressLevel = 'low';
+                    else if (stressPercentage > 66) stressLevel = 'high';
+                    
+                    // Create comprehensive response
+                    const comprehensiveResponse = {
+                        name: assessmentData.name,
+                        ageCategory: assessmentData.ageCategory,
+                        capturedEmotion: assessmentData.capturedEmotion,
+                        overwhelmed: assessmentData.q4,
+                        sleepQuality: assessmentData.q5,
+                        irritation: assessmentData.q6,
+                        focus: assessmentData.q7,
+                        physicalSymptoms: assessmentData.q8,
+                        anxiety: assessmentData.q9,
+                        avoidance: assessmentData.q10,
+                        socialWithdrawal: assessmentData.q11,
+                        copingHabits: assessmentData.q12,
+                        problemMagnification: assessmentData.q13,
+                        stressDuration: assessmentData.q14,
+                        stressSources: assessmentData.stressSources,
+                        copingStrategies: assessmentData.copingStrategies,
+                        hopelessness: assessmentData.q17,
+                        stressScore: averageStressScore.toFixed(2),
+                        stressLevel: stressLevel,
+                        timestamp: new Date().toISOString()
+                    };
+
+                    // Store in localStorage for chatbot
+                    localStorage.setItem('initialPsychAssessment', JSON.stringify(comprehensiveResponse));
+                    localStorage.setItem('psychAssessmentTimestamp', new Date().toISOString());
+                    
+                    // Send to backend
+                    await fetch('/api/psychological-assessment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            response: comprehensiveResponse,
+                            timestamp: new Date().toISOString(),
+                            source: 'homepage_modal_comprehensive'
+                        })
+                    });
+
+                    // Show success message
+                    psychSuccessMsg.style.display = 'block';
+                    sessionStorage.setItem('psychAssessmentCompleted', 'true');
+
+                    // Close modal after 2 seconds
+                    setTimeout(() => {
+                        psychModal.classList.remove('show');
+                    }, 2000);
+
+                } catch (error) {
+                    console.error('Error saving assessment:', error);
+                    psychModal.classList.remove('show');
+                    sessionStorage.setItem('psychAssessmentCompleted', 'true');
+                }
+            }
+        });
+
+        // Handle option button clicks (all questions with options)
+        function setupOptionButtons() {
+            document.querySelectorAll('.psych-option-btn').forEach(btn => {
+                // Skip the capture emotion button
+                if (btn.id === 'captureEmotionBtn') return;
+                
+                btn.addEventListener('click', function() {
+                    // Remove selected class from siblings
+                    const parentCard = this.closest('.psych-question-card');
+                    parentCard.querySelectorAll('.psych-option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // Store answer
+                    const value = this.getAttribute('data-value');
+                    const questionNum = parentCard.getAttribute('data-question');
+                    
+                    if (questionNum === '2') {
+                        assessmentData.ageCategory = value;
+                    } else {
+                        assessmentData[`q${questionNum}`] = value;
+                    }
+                    
+                    console.log(`Question ${questionNum} answered:`, value);
+                });
+            });
+        }
+        
+        // Initialize option buttons
+        setupOptionButtons();
+
+        // Note: Assessment is required - no escape option
+    </script>
+    
+    <!-- Background Emotion Tracking (runs every 20 seconds, no popup) -->
+    <script src="/static/js/background_emotion_tracker.js"></script>
+</body>
+</html>

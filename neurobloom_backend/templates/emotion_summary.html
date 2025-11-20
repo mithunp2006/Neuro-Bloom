@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Journey Summary - NeuroBloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF5F0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .summary-container {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .emotion-comparison {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+        }
+
+        .emotion-state {
+            text-align: center;
+            flex: 1;
+        }
+
+        .emotion-icon {
+            font-size: 5em;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .emotion-label {
+            font-size: 0.9em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .emotion-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .emotion-confidence {
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .arrow {
+            display: flex;
+            align-items: center;
+            font-size: 3em;
+            color: #FF6B35;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .improvement-badge {
+            text-align: center;
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 20px;
+            color: white;
+        }
+
+        .improvement-badge.negative {
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+        }
+
+        .improvement-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .improvement-label {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .message {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            line-height: 1.6;
+        }
+
+        .message h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #FF6B35;
+            border: 2px solid #FF6B35;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ff;
+        }
+
+        @media (max-width: 768px) {
+            .summary-container {
+                padding: 30px;
+            }
+
+            .emotion-comparison {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="summary-container">
+        <div class="header">
+            <h1>🌸 Your Emotional Journey</h1>
+            <p>Here's how your mood changed during your session</p>
+        </div>
+
+        <div class="emotion-comparison">
+            <div class="emotion-state">
+                <div class="emotion-icon" id="entryIcon">😔</div>
+                <div class="emotion-label">When You Arrived</div>
+                <div class="emotion-name" id="entryEmotion">Sad</div>
+                <div class="emotion-confidence" id="entryConfidence">85% confidence</div>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="emotion-state">
+                <div class="emotion-icon" id="exitIcon">😊</div>
+                <div class="emotion-label">When You Left</div>
+                <div class="emotion-name" id="exitEmotion">Happy</div>
+                <div class="emotion-confidence" id="exitConfidence">92% confidence</div>
+            </div>
+        </div>
+
+        <div class="improvement-badge" id="improvementBadge">
+            <div class="improvement-value" id="improvementValue">+35%</div>
+            <div class="improvement-label" id="improvementLabel">Emotional Improvement</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="durationValue">12</div>
+                <div class="stat-label">Minutes Spent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="messagesValue">8</div>
+                <div class="stat-label">Messages Exchanged</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="gamesValue">2</div>
+                <div class="stat-label">Games Played</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activitiesValue">3</div>
+                <div class="stat-label">Activities Completed</div>
+            </div>
+        </div>
+
+        <div class="message">
+            <h3>Great Progress! 🎉</h3>
+            <p id="personalizedMessage">
+                Your emotional state has improved during this session. 
+                Remember, every small step towards wellness counts. 
+                Keep coming back whenever you need support!
+            </p>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="window.location.href='/'">
+                Continue Your Journey
+            </button>
+            <button class="btn btn-secondary" onclick="shareProgress()">
+                Share Progress
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const emotionEmojis = {
+            'happy': '😊',
+            'sad': '😔',
+            'angry': '😠',
+            'fear': '😨',
+            'surprise': '😲',
+            'disgust': '🤢',
+            'neutral': '😐'
+        };
+
+        // Load summary data from URL params or localStorage
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Get data from URL or localStorage
+            const sessionId = urlParams.get('sessionId') || localStorage.getItem('sessionId');
+            
+            if (sessionId) {
+                loadSummaryData(sessionId);
+            } else {
+                // Use mock data for demonstration
+                displayMockData();
+            }
+        });
+
+        async function loadSummaryData(sessionId) {
+            try {
+                const response = await fetch(`/api/emotion-summary?sessionId=${sessionId}`);
+                const data = await response.json();
+                
+                if (data.success && data.summary) {
+                    displaySummary(data.summary);
+                } else {
+                    displayMockData();
+                }
+            } catch (error) {
+                console.error('Error loading summary:', error);
+                displayMockData();
+            }
+        }
+
+        function displaySummary(summary) {
+            // Entry emotion
+            document.getElementById('entryIcon').textContent = emotionEmojis[summary.entry_emotion] || '😐';
+            document.getElementById('entryEmotion').textContent = capitalizeFirst(summary.entry_emotion);
+            document.getElementById('entryConfidence').textContent = `${(summary.entry_confidence * 100).toFixed(0)}% confidence`;
+            
+            // Exit emotion
+            document.getElementById('exitIcon').textContent = emotionEmojis[summary.exit_emotion] || '😐';
+            document.getElementById('exitEmotion').textContent = capitalizeFirst(summary.exit_emotion);
+            document.getElementById('exitConfidence').textContent = `${(summary.exit_confidence * 100).toFixed(0)}% confidence`;
+            
+            // Improvement
+            const improvement = summary.emotion_improvement || 0;
+            const improvementPercent = (improvement * 100).toFixed(0);
+            document.getElementById('improvementValue').textContent = improvement >= 0 ? `+${improvementPercent}%` : `${improvementPercent}%`;
+            
+            const badge = document.getElementById('improvementBadge');
+            const label = document.getElementById('improvementLabel');
+            
+            if (improvement > 0) {
+                label.textContent = 'Emotional Improvement';
+                badge.classList.remove('negative');
+            } else if (improvement < 0) {
+                label.textContent = 'Needs More Support';
+                badge.classList.add('negative');
+            } else {
+                label.textContent = 'Stable Emotional State';
+            }
+            
+            // Duration
+            const duration = summary.session_duration_minutes || 0;
+            document.getElementById('durationValue').textContent = duration;
+            
+            // Generate personalized message
+            generatePersonalizedMessage(summary.entry_emotion, summary.exit_emotion, improvement);
+        }
+
+        function displayMockData() {
+            // Display example data
+            console.log('Using mock data for demonstration');
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function generatePersonalizedMessage(entryEmotion, exitEmotion, improvement) {
+            const messageEl = document.getElementById('personalizedMessage');
+            
+            if (improvement > 0.2) {
+                messageEl.textContent = `Excellent progress! You arrived feeling ${entryEmotion} and left feeling ${exitEmotion}. This shows that our support tools are helping you. Keep up the great work!`;
+            } else if (improvement > 0) {
+                messageEl.textContent = `You've made positive progress during this session. Moving from ${entryEmotion} to ${exitEmotion} is a step in the right direction. Remember, healing takes time.`;
+            } else if (improvement === 0) {
+                messageEl.textContent = `Your emotional state remained ${entryEmotion} during this session. That's okay - some days are about maintaining stability. We're here whenever you need support.`;
+            } else {
+                messageEl.textContent = `We noticed your mood shifted from ${entryEmotion} to ${exitEmotion}. It's important to acknowledge these feelings. Consider reaching out to a professional counselor for additional support.`;
+            }
+        }
+
+        function shareProgress() {
+            const improvement = document.getElementById('improvementValue').textContent;
+            const message = `I've made emotional progress with NeuroBloom! ${improvement} improvement in my session. 🌸`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'NeuroBloom Progress',
+                    text: message,
+                    url: window.location.origin
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Fallback - copy to clipboard
+                navigator.clipboard.writeText(message).then(() => {
+                    alert('Progress message copied to clipboard!');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

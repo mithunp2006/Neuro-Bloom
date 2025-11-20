@@ -1,0 +1,58 @@
+# Mental Wellness Platform Requirements
+
+# Core Framework
+flask==3.0.0
+flask-cors==4.0.0
+werkzeug==3.0.1
+
+# Environment variables
+python-dotenv==1.0.0
+
+# MySQL Database
+mysql-connector-python==8.2.0
+
+# PyTorch for Emotion Detection (compatible versions)
+torch==2.2.0
+torchaudio==2.2.0
+torchvision==0.17.0
+
+# Image Processing and Computer Vision
+pillow==10.1.0
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+
+# Progress Bar
+tqdm==4.66.1
+
+# Scientific Computing
+numpy>=1.24.0
+scipy>=1.11.4
+
+# Chatbot APIs (Required for hybrid chatbot)
+
+# Cohere AI (Primary - Best for conversational AI)
+cohere>=5.20.0
+
+# OpenAI GPT (Fallback)
+openai>=1.3.0
+
+# Google Gemini (Fallback - Free tier available)
+google-generativeai>=0.3.1
+
+# Voice Features
+SpeechRecognition>=3.10.0
+gtts>=2.4.0
+pydub>=0.25.1
+
+# Emotion Recognition - Hugging Face Models
+transformers>=4.35.0
+datasets>=2.14.0
+librosa>=0.10.1
+soundfile>=0.12.1
+accelerate>=0.24.0
+
+# Audio Processing
+scipy>=1.11.4
+
+# Optional: NumPy (if not installed with torch)
+numpy<2.0

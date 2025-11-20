@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Model Test - NeuroBloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF5F0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .test-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.2);
+            padding: 3rem;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #2C3E50;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #5A6C7D;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .canvas-container {
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .capture-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .capture-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .capture-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            background: #FFF5F0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #FFE5D9;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .emotion-label {
+            font-weight: 600;
+            color: #2C3E50;
+        }
+
+        .emotion-value {
+            color: #FF6B35;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 8px;
+            background: #FFE5D9;
+            border-radius: 4px;
+            margin: 0 1rem;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B35, #F7931E);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .status.error {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .status.info {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: #FF6B35;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧠 Emotion Detection Model Test</h1>
+        <p class="subtitle">Test the pretrained emotion recognition model</p>
+
+        <div class="video-container">
+            <video id="video" autoplay></video>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="controls">
+            <button class="start-btn" id="startBtn" onclick="startCamera()">Start Camera</button>
+            <button class="capture-btn" id="captureBtn" onclick="captureEmotion()" disabled>Detect Emotion</button>
+        </div>
+
+        <div id="status"></div>
+
+        <div id="results" class="results" style="display: none;">
+            <h3 style="margin-bottom: 1rem; color: #2C3E50;">Detection Results:</h3>
+            <div id="resultsList"></div>
+        </div>
+
+        <div class="back-link">
+            <a href="/dashboard">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        let videoStream = null;
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        async function startCamera() {
+            try {
+                showStatus('Accessing camera...', 'info');
+                
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                video.srcObject = videoStream;
+                
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('captureBtn').disabled = false;
+                
+                showStatus('Camera ready! Click "Detect Emotion" to analyze your facial expression.', 'success');
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                showStatus('Failed to access camera. Please ensure camera permissions are granted.', 'error');
+            }
+        }
+
+        async function captureEmotion() {
+            try {
+                showStatus('Analyzing your emotion...', 'info');
+                
+                // Set canvas size to match video
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                // Draw current video frame to canvas
+                ctx.drawImage(video, 0, 0);
+                
+                // Convert canvas to base64
+                const imageData = canvas.toDataURL('image/jpeg').split(',')[1];
+                
+                // Send to backend for emotion detection
+                const response = await fetch('/api/emotion/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image: imageData,
+                        sessionId: 'test_' + Date.now(),
+                        type: 'test'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResults(data);
+                    showStatus(`Emotion detected: ${data.emotion} (${data.confidence.toFixed(1)}% confidence)`, 'success');
+                } else {
+                    showStatus(`Error: ${data.error || 'Failed to detect emotion'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error detecting emotion:', error);
+                showStatus('Failed to detect emotion. Please try again.', 'error');
+            }
+        }
+
+        function showResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const resultsList = document.getElementById('resultsList');
+            
+            resultsDiv.style.display = 'block';
+            
+            // Sort probabilities by confidence
+            const emotions = Object.entries(data.probabilities || {})
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5); // Top 5 emotions
+            
+            resultsList.innerHTML = emotions.map(([emotion, confidence]) => `
+                <div class="result-item">
+                    <span class="emotion-label">${emotion}</span>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: ${confidence}%"></div>
+                    </div>
+                    <span class="emotion-value">${confidence.toFixed(1)}%</span>
+                </div>
+            `).join('');
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        // Clean up when leaving page
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

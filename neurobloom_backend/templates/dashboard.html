@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - NeuroBloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* Consistent Navbar - Match Homepage */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.1);
+            border-bottom: 2px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .Header__Navigation-sc-1xqcuhf-1 {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .bAMePK {
+            width: 100%;
+        }
+
+        .Header__NavigationList-sc-1xqcuhf-2 {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .kwSBUP {
+            margin: 0;
+            padding: 0;
+        }
+
+        .Header__DesktopOnlyNavigationList-sc-1xqcuhf-3 {
+            flex: 1;
+        }
+
+        .eiztAM {
+            justify-content: flex-start;
+        }
+
+        .Header__NavigationItem-sc-1xqcuhf-5 {
+            list-style: none;
+        }
+
+        .bwBDPL a {
+            color: #2C3E50;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .bwBDPL a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #FF6B35, #F7931E);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .bwBDPL a:hover {
+            color: #FF6B35;
+        }
+
+        .bwBDPL a:hover::after {
+            width: 100%;
+        }
+
+        .Header__LogoRoot-sc-1xqcuhf-8 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .Header__Logo-sc-1xqcuhf-9 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .HiddenText-sc-1s4itxd-0 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Emotion Comparison Styles */
+        .emotion-comparison-container {
+            padding: 1rem;
+        }
+
+        .comparison-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .comparison-label {
+            font-size: 0.9rem;
+            color: #7F8C8D;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .comparison-emotion {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 15px;
+            border: 2px solid #E8E8E8;
+        }
+
+        .emotion-icon-big {
+            font-size: 4rem;
+            line-height: 1;
+        }
+
+        .emotion-details {
+            text-align: center;
+        }
+
+        .emotion-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2C3E50;
+            text-transform: capitalize;
+            margin-bottom: 0.5rem;
+        }
+
+        .emotion-confidence {
+            font-size: 1.1rem;
+            color: #FF6B35;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .emotion-time {
+            font-size: 0.85rem;
+            color: #95A5A6;
+        }
+
+        .comparison-arrow {
+            flex: 0 0 auto;
+        }
+
+        .arrow-icon {
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .progress-message {
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .progress-positive {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #b1dfbb;
+        }
+
+        .progress-negative {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #f1b0b7;
+        }
+
+        .progress-stable-positive {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border: 2px solid #abdde5;
+        }
+
+        .progress-stable {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .comparison-arrow {
+                transform: rotate(90deg);
+            }
+
+            .emotion-icon-big {
+                font-size: 3rem;
+            }
+
+            .emotion-name {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <header class="header">
+        <nav class="Header__Navigation-sc-1xqcuhf-1 bAMePK">
+            <ul class="Header__NavigationList-sc-1xqcuhf-2 Header__DesktopOnlyNavigationList-sc-1xqcuhf-3 kwSBUP eiztAM">
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/" target="_self">Home</a></li>
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/camera" target="_self">Emotion Detection</a></li>
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 bwBDPL"><a href="/games" target="_self">Games</a></li>
+            </ul>
+            <div class="Header__LogoRoot-sc-1xqcuhf-8 cbkfuu">
+                <a class="Header__Logo-sc-1xqcuhf-9 iVcuTT" href="/" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div class="HiddenText-sc-1s4itxd-0 dmDTre">NeuroBloom logo</div>
+                    <span style="color: #2C3E50; font-size: 1.8rem; font-weight: 800;">NeuroBloom</span>
+                </a>
+            </div>
+            <ul class="Header__NavigationList-sc-1xqcuhf-2 kwSBUP">
+                <li class="Header__NavigationItem-sc-1xqcuhf-5 Header__LogIn-sc-1xqcuhf-7 bwBDPL duVGkp"><a href="/dashboard" target="_self">Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard-section">
+        <div class="container">
+            <h1 class="page-title">Your Wellness Dashboard</h1>
+            <p class="page-subtitle">Track your emotional journey and progress</p>
+
+            <!-- Stats Overview -->
+            <div id="dashboardStats" class="dashboard-stats">
+                <div class="loading">Loading your data...</div>
+            </div>
+
+            <!-- Real-Time Emotion Tracking Graph -->
+            <div class="dashboard-card" style="margin-bottom: 2rem;">
+                <h2>🎯 Real-Time Emotion Tracking (Entry vs Exit)</h2>
+                <p style="color: #5A6C7D; margin-bottom: 1rem;">Track how your emotions change from when you enter to when you exit</p>
+                <canvas id="emotionTrackingChart" width="400" height="150"></canvas>
+            </div>
+
+            <!-- Emotion Journey Comparison -->
+            <div class="dashboard-card" style="margin-bottom: 2rem;">
+                <h2>🔄 Your Emotion Journey</h2>
+                <p style="color: #5A6C7D; margin-bottom: 1rem;">Compare your starting emotion with your current state</p>
+                <div id="emotionComparison">
+                    <div class="loading">Loading emotion comparison...</div>
+                </div>
+            </div>
+
+            <!-- Emotion Distribution -->
+            <div class="dashboard-row">
+                <div class="dashboard-card">
+                    <h2>Emotion Distribution</h2>
+                    <div id="emotionDistribution"></div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h2>Recent Activity</h2>
+                    <div id="recentEmotions"></div>
+                </div>
+            </div>
+
+            <!-- Insights -->
+            <div class="dashboard-card">
+                <h2>Insights & Recommendations</h2>
+                <div id="insights"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayDashboard(data);
+                }
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+            }
+        }
+
+        function displayDashboard(data) {
+            // Stats overview
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value">${data.total_sessions || 0}</div>
+                    <div class="stat-label">Emotion Scans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-value">${data.total_chats || 0}</div>
+                    <div class="stat-label">Chat Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">😊</div>
+                    <div class="stat-value">${data.most_common_emotion || 'N/A'}</div>
+                    <div class="stat-label">Most Common</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value">Active</div>
+                    <div class="stat-label">Status</div>
+                </div>
+            `;
+            document.getElementById('dashboardStats').innerHTML = statsHTML;
+
+            // Emotion comparison
+            displayEmotionComparison(data.first_emotion, data.latest_emotion);
+
+            // Emotion distribution
+            displayEmotionDistribution(data.emotion_distribution);
+
+            // Recent emotions
+            displayRecentEmotions(data.recent_emotions);
+
+            // Insights
+            displayInsights(data);
+        }
+
+        function displayEmotionComparison(firstEmotion, latestEmotion) {
+            const container = document.getElementById('emotionComparison');
+            
+            if (!firstEmotion || !latestEmotion) {
+                container.innerHTML = '<p class="no-data">No emotion tracking data yet. Start chatting to see your progress!</p>';
+                return;
+            }
+
+            const emotionIcons = {
+                'anger': '😠',
+                'contempt': '😐',
+                'disgust': '🤢',
+                'fear': '😱',
+                'happy': '😊',
+                'neutral': '😶',
+                'sad': '😢',
+                'surprise': '😲'
+            };
+
+            const positiveEmotions = ['happy', 'surprise'];
+            const negativeEmotions = ['anger', 'disgust', 'fear', 'sad'];
+            
+            const firstIsPositive = positiveEmotions.includes(firstEmotion.emotion);
+            const latestIsPositive = positiveEmotions.includes(latestEmotion.emotion);
+            
+            let progressMessage = '';
+            let progressIcon = '';
+            let progressClass = '';
+            
+            if (!firstIsPositive && latestIsPositive) {
+                progressMessage = 'Great improvement! Your emotional state has become more positive!';
+                progressIcon = '📈';
+                progressClass = 'progress-positive';
+            } else if (firstIsPositive && !latestIsPositive) {
+                progressMessage = 'Your emotions seem lower. Consider some relaxation activities.';
+                progressIcon = '📉';
+                progressClass = 'progress-negative';
+            } else if (firstIsPositive && latestIsPositive) {
+                progressMessage = 'Excellent! You\'re maintaining positive emotions!';
+                progressIcon = '✨';
+                progressClass = 'progress-stable-positive';
+            } else {
+                progressMessage = 'Your emotions are stable. Try our therapy activities to boost your mood!';
+                progressIcon = '➡️';
+                progressClass = 'progress-stable';
+            }
+
+            const firstTime = new Date(firstEmotion.timestamp).toLocaleDateString();
+            const latestTime = new Date(latestEmotion.timestamp).toLocaleString();
+
+            const html = `
+                <div class="emotion-comparison-container">
+                    <div class="comparison-row">
+                        <div class="comparison-item first-emotion">
+                            <div class="comparison-label">Starting Emotion</div>
+                            <div class="comparison-emotion">
+                                <span class="emotion-icon-big">${emotionIcons[firstEmotion.emotion] || '🎭'}</span>
+                                <div class="emotion-details">
+                                    <div class="emotion-name">${firstEmotion.emotion}</div>
+                                    <div class="emotion-confidence">${(firstEmotion.confidence * 100).toFixed(1)}%</div>
+                                    <div class="emotion-time">${firstTime}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-arrow">
+                            <span class="arrow-icon">${progressIcon}</span>
+                        </div>
+                        
+                        <div class="comparison-item latest-emotion">
+                            <div class="comparison-label">Current Emotion</div>
+                            <div class="comparison-emotion">
+                                <span class="emotion-icon-big">${emotionIcons[latestEmotion.emotion] || '🎭'}</span>
+                                <div class="emotion-details">
+                                    <div class="emotion-name">${latestEmotion.emotion}</div>
+                                    <div class="emotion-confidence">${(latestEmotion.confidence * 100).toFixed(1)}%</div>
+                                    <div class="emotion-time">${latestTime}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-message ${progressClass}">
+                        ${progressMessage}
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function displayEmotionDistribution(distribution) {
+            const container = document.getElementById('emotionDistribution');
+            
+            if (!distribution || Object.keys(distribution).length === 0) {
+                container.innerHTML = '<p class="no-data">No emotion data yet. Start with a <a href="/camera">camera scan</a>!</p>';
+                return;
+            }
+
+            const total = Object.values(distribution).reduce((a, b) => a + b, 0);
+            let html = '<div class="emotion-bars-dashboard">';
+
+            const emotionIcons = {
+                'anger': '😠',
+                'contempt': '😐',
+                'disgust': '🤢',
+                'fear': '😱',
+                'happy': '😊',
+                'neutral': '😶',
+                'sad': '😢',
+                'surprise': '😲'
+            };
+
+            for (const [emotion, count] of Object.entries(distribution)) {
+                const percentage = (count / total * 100).toFixed(1);
+                html += `
+                    <div class="dashboard-emotion-bar">
+                        <div class="bar-label">${emotionIcons[emotion] || ''} ${emotion}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="bar-value">${count} (${percentage}%)</div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function displayRecentEmotions(emotions) {
+            const container = document.getElementById('recentEmotions');
+            
+            if (!emotions || emotions.length === 0) {
+                container.innerHTML = '<p class="no-data">No recent emotions recorded.</p>';
+                return;
+            }
+
+            const emotionIcons = {
+                'anger': '😠',
+                'contempt': '😐',
+                'disgust': '🤢',
+                'fear': '😱',
+                'happy': '😊',
+                'neutral': '😶',
+                'sad': '😢',
+                'surprise': '😲'
+            };
+
+            let html = '<div class="recent-list">';
+            emotions.reverse().forEach(entry => {
+                const time = new Date(entry.timestamp).toLocaleString();
+                html += `
+                    <div class="recent-item">
+                        <span class="recent-icon">${emotionIcons[entry.emotion] || '🎭'}</span>
+                        <span class="recent-emotion">${entry.emotion}</span>
+                        <span class="recent-confidence">${(entry.confidence * 100).toFixed(1)}%</span>
+                        <span class="recent-time">${time}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function displayInsights(data) {
+            const container = document.getElementById('insights');
+            let insights = [];
+
+            if (data.most_common_emotion) {
+                insights.push(`Your most common emotion is <strong>${data.most_common_emotion}</strong>.`);
+            }
+
+            if (data.total_sessions === 0) {
+                insights.push('Start using emotion detection to track your wellness journey!');
+            } else if (data.total_sessions < 5) {
+                insights.push('Keep tracking! More data will help us provide better insights.');
+            } else {
+                insights.push('Great job tracking your emotions regularly!');
+            }
+
+            if (data.total_chats > 0) {
+                insights.push('You\'ve been actively using our AI therapist. Keep up the self-care!');
+            } else {
+                insights.push('Try our <a href="/chatbot">AI therapist</a> for personalized support.');
+            }
+
+            insights.push('Consider trying our <a href="/vr-games">VR therapy games</a> for relaxation.');
+
+            const html = '<ul class="insights-list">' + 
+                insights.map(i => `<li>${i}</li>`).join('') +
+                '</ul>';
+            container.innerHTML = html;
+        }
+
+        // Create Real-Time Emotion Tracking Chart
+        async function createEmotionTrackingChart() {
+            try {
+                const response = await fetch('/api/emotion/summary');
+                const data = await response.json();
+                
+                if (data.success && data.history && data.history.length > 0) {
+                    const sessions = data.history.slice(-10); // Last 10 sessions
+                    
+                    const ctx = document.getElementById('emotionTrackingChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: sessions.map((s, i) => `Session ${i + 1}`),
+                            datasets: [
+                                {
+                                    label: 'Entry Emotion',
+                                    data: sessions.map(s => s.entry_emotion_score || 0),
+                                    borderColor: '#FF6B35',
+                                    backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                                    tension: 0.4,
+                                    fill: true
+                                },
+                                {
+                                    label: 'Exit Emotion',
+                                    data: sessions.map(s => s.exit_emotion_score || 0),
+                                    borderColor: '#4CAF50',
+                                    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                                    tension: 0.4,
+                                    fill: true
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top',
+                                    labels: {
+                                        font: {
+                                            family: 'Poppins',
+                                            size: 12
+                                        },
+                                        color: '#2C3E50'
+                                    }
+                                },
+                                tooltip: {
+                                    enabled: true,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                                    titleColor: '#2C3E50',
+                                    bodyColor: '#5A6C7D',
+                                    borderColor: '#FF6B35',
+                                    borderWidth: 1,
+                                    titleFont: {
+                                        family: 'Poppins',
+                                        size: 14,
+                                        weight: 'bold'
+                                    },
+                                    bodyFont: {
+                                        family: 'Poppins',
+                                        size: 12
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    title: {
+                                        display: true,
+                                        text: 'Emotion Score (0-100)',
+                                        font: {
+                                            family: 'Poppins',
+                                            size: 12
+                                        },
+                                        color: '#2C3E50'
+                                    },
+                                    ticks: {
+                                        font: {
+                                            family: 'Poppins'
+                                        },
+                                        color: '#5A6C7D'
+                                    },
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Sessions',
+                                        font: {
+                                            family: 'Poppins',
+                                            size: 12
+                                        },
+                                        color: '#2C3E50'
+                                    },
+                                    ticks: {
+                                        font: {
+                                            family: 'Poppins'
+                                        },
+                                        color: '#5A6C7D'
+                                    },
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    // No data yet
+                    document.getElementById('emotionTrackingChart').parentElement.innerHTML = 
+                        '<p style="text-align: center; color: #5A6C7D; padding: 2rem;">No emotion tracking data yet. Start chatting to see your progress!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading emotion tracking chart:', error);
+                document.getElementById('emotionTrackingChart').parentElement.innerHTML = 
+                    '<p style="text-align: center; color: #ff6b6b; padding: 2rem;">Unable to load emotion tracking data</p>';
+            }
+        }
+
+        // Load on page load
+        loadDashboard();
+        createEmotionTrackingChart();
+    </script>
+    
+    <!-- Background Emotion Tracking (runs every 20 seconds, no popup) -->
+    <script src="/static/js/background_emotion_tracker.js"></script>
+
+</body>
+</html>
